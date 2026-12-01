@@ -1,10 +1,14 @@
 import { useEffect } from 'react';
 
-// The worlds of Explorar that can be entered. Series joins them when its catalog exists.
-export const WORLDS = ['anime', 'dramas'] as const;
+// The worlds of Explorar, in the order of the map.
+export const WORLDS = ['anime', 'dramas', 'series'] as const;
 export type World = (typeof WORLDS)[number];
 
-export const WORLD_PATH: Record<World, string> = { anime: '/anime', dramas: '/dramas' };
+export const WORLD_PATH: Record<World, string> = {
+  anime: '/anime',
+  dramas: '/dramas',
+  series: '/series',
+};
 export const MAP_PATH = '/mundos';
 
 const STORAGE_KEY = 'acrux.lastWorld';

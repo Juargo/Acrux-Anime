@@ -1,14 +1,14 @@
-// The drama API intercepted with context.route() (ADR-0046): the browser's calls to
-// /api/v1/dramas/** get fixed answers with the same shapes as apps/api/src/modules/dramas.
-// Nothing loads TVmaze data into the test database: support/start-api.ts only writes the rows
-// of DRAMAS, so the real API can mark them (#154). Covers come from the host that
-// installCatalog already answers.
+// The drama and series API intercepted with context.route() (ADR-0046): the browser's calls to
+// /api/v1/dramas/** and /api/v1/series/** get fixed answers with the same shapes as
+// apps/api/src/modules/dramas. Nothing loads TVmaze data into the test database:
+// support/start-api.ts only writes the rows of DRAMAS and SERIES, so the real API can mark them
+// (#154). Covers come from the host that installCatalog already answers.
 import type { BrowserContext, Route } from '@playwright/test';
 
 interface Drama {
   id: number;
   title: string;
-  origin: 'KR' | 'JP' | 'CN' | 'TH' | 'TW' | 'HK' | null;
+  origin: 'KR' | 'JP' | 'CN' | 'TH' | 'TW' | 'HK' | 'US' | 'GB' | 'ES' | 'MX' | 'TR' | 'FR' | null;
   year: number | null;
   // Null until the loader reads the detail of the show.
   seasons: number | null;
@@ -47,6 +47,28 @@ export const DRAMAS: Drama[] = [
   },
 ];
 
+// The Series world: the shows outside the Dramas world, read from their own routes.
+export const SERIES: Drama[] = [
+  {
+    id: 169,
+    title: 'Breaking Bad',
+    origin: 'US',
+    year: 2008,
+    seasons: 5,
+    episodes: 62,
+    genres: ['Crime', 'Drama', 'Thriller'],
+  },
+  {
+    id: 27436,
+    title: 'La casa de papel',
+    origin: 'ES',
+    year: 2017,
+    seasons: 3,
+    episodes: 41,
+    genres: ['Action', 'Crime', 'Thriller'],
+  },
+];
+
 const coverOf = (id: number) => `https://covers.e2e.test/dramas/e2e-${id}.png`;
 
 function toJson(drama: Drama) {
@@ -61,13 +83,19 @@ function toJson(drama: Drama) {
   };
 }
 
+const WORLDS = [
+  { path: '/api/v1/dramas', shows: DRAMAS },
+  { path: '/api/v1/series', shows: SERIES },
+];
+
 export function answer(url: URL): unknown {
   const { pathname, searchParams: params } = url;
-  if (pathname === '/api/v1/dramas') {
+  const world = WORLDS.find((it) => pathname === it.path || pathname === `${it.path}/genres`);
+  if (world && pathname === world.path) {
     const search = params.get('search')?.toLowerCase();
     const origin = params.get('origin');
     const genres = params.get('genres')?.split(',') ?? [];
-    const items = DRAMAS.filter(
+    const items = world.shows.filter(
       (drama) =>
         (!search || drama.title.toLowerCase().includes(search)) &&
         (!origin || drama.origin === origin) &&
@@ -76,14 +104,16 @@ export function answer(url: URL): unknown {
     return { items: items.map(toJson), nextPage: null };
   }
   if (pathname === '/api/v1/dramas/by-ids') {
+    // A mark points at a show of any world, so this route serves both.
+    const shows = [...DRAMAS, ...SERIES];
     const ids = (params.get('ids') ?? '').split(',').map(Number);
     return {
-      items: DRAMAS.filter((drama) => ids.includes(drama.id)).map(toJson),
-      missing: ids.filter((id) => !DRAMAS.some((drama) => drama.id === id)),
+      items: shows.filter((drama) => ids.includes(drama.id)).map(toJson),
+      missing: ids.filter((id) => !shows.some((drama) => drama.id === id)),
     };
   }
-  if (pathname === '/api/v1/dramas/genres') {
-    return { items: ['Drama', 'Romance', 'Thriller'] };
+  if (world) {
+    return { items: [...new Set(world.shows.flatMap((show) => show.genres))].sort() };
   }
   throw new Error(`Unknown drama route: ${pathname}`);
 }
@@ -100,5 +130,5 @@ async function dramas(route: Route) {
 }
 
 export async function installDramas(context: BrowserContext) {
-  await context.route((url) => url.pathname.startsWith('/api/v1/dramas'), dramas);
+  await context.route((url) => WORLDS.some((world) => url.pathname.startsWith(world.path)), dramas);
 }

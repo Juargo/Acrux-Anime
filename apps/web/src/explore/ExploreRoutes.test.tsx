@@ -45,6 +45,26 @@ function api(input: RequestInfo | URL): Response {
       nextPage: null,
     });
   }
+  if (url.pathname === '/api/v1/series') {
+    return Response.json({
+      items: [
+        {
+          id: 100,
+          title: 'Breaking Bad',
+          coverUrl: null,
+          origin: 'US',
+          year: 2008,
+          seasons: null,
+          episodes: null,
+          genres: [],
+        },
+      ],
+      nextPage: null,
+    });
+  }
+  if (url.pathname === '/api/v1/series/genres') {
+    return Response.json({ items: ['Romance', 'Thriller'] });
+  }
   if (url.pathname === '/api/v1/catalog/anime') {
     return Response.json({
       items: [
@@ -132,7 +152,7 @@ describe('the map of worlds', () => {
     expect(requested.filter((path) => path.startsWith('/api/v1/dramas'))).toEqual([]);
   });
 
-  it('has a door to Anime and one to Dramas, and shows Series as locked (S1)', async () => {
+  it('has a door to Anime, one to Dramas and one to Series, with no locked world (S1)', async () => {
     renderAt('/mundos');
     await screen.findByRole('heading', { level: 1, name: 'Elige un mundo' });
 
@@ -142,10 +162,28 @@ describe('the map of worlds', () => {
     expect(screen.getByRole('link', { name: 'Entrar a Dramas' }).getAttribute('href')).toBe(
       '/dramas',
     );
+    expect(screen.getByRole('link', { name: 'Entrar a Series' }).getAttribute('href')).toBe(
+      '/series',
+    );
+    expect(screen.queryByText('Mundo bloqueado')).toBeNull();
+  });
+
+  it('has one door per country of Series, in order, with the name and no tag (S2, S3)', async () => {
+    renderAt('/mundos');
+    await screen.findByRole('heading', { level: 1, name: 'Elige un mundo' });
+
     const series = screen.getByRole('heading', { level: 2, name: 'Series' }).closest('section');
-    expect(series).not.toBeNull();
-    expect(within(series as HTMLElement).getByText('Mundo bloqueado')).toBeTruthy();
-    expect(within(series as HTMLElement).queryByRole('link')).toBeNull();
+    const doors = within(series as HTMLElement)
+      .getAllByRole('link')
+      .filter((link) => link.getAttribute('href')?.includes('origin='));
+    expect(doors.map((door) => [door.textContent, door.getAttribute('href')])).toEqual([
+      ['Estados Unidos', '/series?origin=US'],
+      ['Reino Unido', '/series?origin=GB'],
+      ['España', '/series?origin=ES'],
+      ['México', '/series?origin=MX'],
+      ['Turquía', '/series?origin=TR'],
+      ['Francia', '/series?origin=FR'],
+    ]);
   });
 
   it('keeps Explorar current in the navigation (S1)', async () => {
@@ -261,6 +299,7 @@ const catalogRequests = () =>
     .filter((path) => path.startsWith('/api/v1/catalog/anime'))
     .map((path) => decodeURIComponent(path));
 const dramaRequests = () => requested.filter((path) => path.startsWith('/api/v1/dramas?'));
+const seriesRequests = () => requested.filter((path) => path.startsWith('/api/v1/series?'));
 
 describe('the doors by level', () => {
   it('has one door per era on the map, in order, each into the Anime world (S6)', async () => {
@@ -393,8 +432,14 @@ describe('crossing the worlds by genre (S9)', () => {
 
     expect(catalogRequests().at(-1)).toContain('genres=Sci-Fi');
     expect(dramaRequests().at(-1)).toContain('genres=Science-Fiction');
-    // Series is announced, with no door; both sources are credited.
-    expect(screen.getByRole('heading', { level: 2, name: 'En Series' })).toBeTruthy();
+    // Series reads its own world with the genre name of the dramas; both sources are credited.
+    const series = within(screen.getByRole('region', { name: 'En Series' }));
+    expect(await series.findByText('Breaking Bad')).toBeTruthy();
+    expect(series.getByRole('link', { name: 'Ir al mundo Series' }).getAttribute('href')).toBe(
+      '/series?genre=Science-Fiction',
+    );
+    expect(seriesRequests().at(-1)).toContain('genres=Science-Fiction');
+    expect(screen.queryByText('Mundo bloqueado')).toBeNull();
     expect(screen.getByRole('link', { name: 'MyAnimeList' })).toBeTruthy();
     expect(screen.getByRole('link', { name: 'TVmaze' })).toBeTruthy();
   });
@@ -488,7 +533,15 @@ describe('searching across the worlds (S9)', () => {
 
     expect(catalogRequests().at(-1)).toContain('search=frieren');
     expect(dramaRequests().at(-1)).toContain('search=frieren');
-    expect(screen.getByRole('heading', { level: 2, name: 'En Series' })).toBeTruthy();
+    const series = within(screen.getByRole('region', { name: 'En Series' }));
+    expect((await series.findByText('Breaking Bad')).closest('li')?.textContent).toContain(
+      'Estados Unidos · 2008',
+    );
+    expect(series.getByRole('link', { name: 'Ir al mundo Series' }).getAttribute('href')).toBe(
+      '/series?q=frieren',
+    );
+    expect(seriesRequests().at(-1)).toContain('search=frieren');
+    expect(screen.queryByText('Mundo bloqueado')).toBeNull();
     expect(screen.getByRole('link', { name: 'MyAnimeList' })).toBeTruthy();
     expect(screen.getByRole('link', { name: 'TVmaze' })).toBeTruthy();
     expect(screen.getByRole('link', { name: 'Volver a los mundos' }).getAttribute('href')).toBe(
@@ -564,5 +617,89 @@ describe('searching across the worlds (S9)', () => {
       'crash',
     );
     expect(dramaRequests().at(-1)).toContain('search=crash');
+  });
+});
+
+describe('the Series world', () => {
+  it('reads /api/v1/series on the country of its door and names the series, not dramas (S2, S3)', async () => {
+    renderAt('/series?origin=MX');
+    await screen.findByText('Breaking Bad');
+
+    expect(seriesRequests().at(-1)).toContain('origin=MX');
+    expect(requested.filter((path) => path.startsWith('/api/v1/dramas?'))).toEqual([]);
+    expect(screen.getByRole('heading', { level: 1, name: 'Series' })).toBeTruthy();
+    expect(screen.getByRole('heading', { level: 2, name: 'Series de México' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'México' }).getAttribute('aria-pressed')).toBe(
+      'true',
+    );
+    expect(screen.getByRole('list', { name: 'Series' })).toBeTruthy();
+  });
+
+  it('shows the six countries as tiles with no tag, one taken at most (S2, S3)', async () => {
+    renderAt('/series');
+    await screen.findByText('Breaking Bad');
+
+    const tiles = within(screen.getByRole('group', { name: 'País' })).getAllByRole('button');
+    expect(tiles.map((tile) => tile.textContent)).toEqual([
+      'Estados Unidos',
+      'Reino Unido',
+      'España',
+      'México',
+      'Turquía',
+      'Francia',
+    ]);
+    await userEvent.click(screen.getByRole('button', { name: 'Reino Unido' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Francia' }));
+    expect(
+      tiles
+        .filter((tile) => tile.getAttribute('aria-pressed') === 'true')
+        .map((t) => t.textContent),
+    ).toEqual(['Francia']);
+    expect(seriesRequests().at(-1)).toContain('origin=FR');
+  });
+
+  it('opens on the genre and on the search of its doors, and ignores a Dramas country', async () => {
+    renderAt('/series?genre=Thriller&origin=KR');
+    await screen.findByText('Breaking Bad');
+
+    expect(seriesRequests().at(-1)).toContain('genres=Thriller');
+    expect(seriesRequests().at(-1)).not.toContain('origin=');
+    cleanup();
+
+    renderAt('/series?q=breaking');
+    await screen.findByText('Breaking Bad');
+    expect(seriesRequests().at(-1)).toContain('search=breaking');
+  });
+
+  it('keeps Dramas on its own route, tiles and copy', async () => {
+    renderAt('/dramas');
+    await screen.findByText('Crash Landing on You');
+
+    expect(requested.filter((path) => path.startsWith('/api/v1/series'))).toEqual([]);
+    expect(dramaRequests().length).toBeGreaterThan(0);
+    expect(screen.getByRole('heading', { level: 2, name: 'Todos los dramas' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Tailandia' }).textContent).toContain('Lakorn');
+    expect(screen.queryByRole('button', { name: 'Estados Unidos' })).toBeNull();
+  });
+
+  it('reopens Series after a visit to Series (S2)', async () => {
+    renderAt('/series');
+    await screen.findByText('Breaking Bad');
+    cleanup();
+
+    const router = renderAt('/');
+
+    expect(await screen.findByText('Breaking Bad')).toBeTruthy();
+    expect(router.state.location.pathname).toBe('/series');
+  });
+
+  it('keeps the Series query keys apart from the Dramas ones in one session', async () => {
+    renderAt('/dramas');
+    await screen.findByText('Crash Landing on You');
+    cleanup();
+    renderAt('/series');
+
+    expect(await screen.findByText('Breaking Bad')).toBeTruthy();
+    expect(screen.queryByText('Crash Landing on You')).toBeNull();
   });
 });

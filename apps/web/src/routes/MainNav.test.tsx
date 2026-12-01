@@ -35,7 +35,7 @@ describe('MainNav', () => {
   });
 
   it('keeps Explorar current on the map and on every world', () => {
-    for (const path of ['/mundos', '/anime', '/dramas']) {
+    for (const path of ['/mundos', '/anime', '/dramas', '/series']) {
       expect(renderAt(path)).toEqual(['Explorar']);
       cleanup();
     }

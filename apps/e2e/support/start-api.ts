@@ -1,7 +1,7 @@
 // Starts the built API (apps/api/dist) for E2E (ADR-0037). The environment is built here, so
 // a developer's own variables (Sentry, Upstash, PostHog, real Neon) never leak in. Run with
 // `node` after `pnpm --filter @acrux/e2e build:apps`.
-import { DRAMAS } from './dramas.ts';
+import { DRAMAS, SERIES } from './dramas.ts';
 import {
   API_PORT,
   CURATOR_USER_ID,
@@ -58,7 +58,8 @@ globalThis.fetch = (input, init) => {
 };
 
 // A drama can only be marked when its row exists (#154), and nothing loads TVmaze data here:
-// the dramas the intercepted catalog answers are written to the table, with the same ids.
+// the dramas and series the intercepted catalog answers are written to the table, with the
+// same ids.
 const clientModule = new URL('../../api/dist/db/client.js', import.meta.url).href;
 const { createPrismaClient } = (await import(clientModule)) as {
   createPrismaClient: (url: string) => {
@@ -67,7 +68,7 @@ const { createPrismaClient } = (await import(clientModule)) as {
   };
 };
 const seeder = createPrismaClient(databaseUrl);
-for (const drama of DRAMAS) {
+for (const drama of [...DRAMAS, ...SERIES]) {
   const row = {
     title: drama.title,
     searchText: drama.title.toLowerCase(),

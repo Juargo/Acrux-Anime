@@ -19,14 +19,15 @@ function facts(drama: Drama, t: TFunction): string[] {
  * its two buttons (#154): seen or watching, for the whole show.
  */
 export function DramaGrid(props: {
+  // Names the list: the dramas or the series.
+  label: string;
   items: Drama[];
   // The mark of each drama by id.
   marks: ReadonlyMap<number, DramaMarkStatus>;
   onChange: (change: DramaMarkChange) => void;
 }) {
-  const { t } = useTranslation();
   return (
-    <ul className="drama-grid" aria-label={t('dramas.grid')}>
+    <ul className="drama-grid" aria-label={props.label}>
       {props.items.map((drama) => (
         <DramaCard
           key={drama.id}

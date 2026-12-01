@@ -4,7 +4,8 @@ import type { CatalogClient } from '../catalog-source/client';
 import { DataCredit } from '../components/DataCredit';
 import { TvmazeCredit } from '../components/TvmazeCredit';
 import type { DramaClient } from '../drama-source/client';
-import { AnimeRow, CrossHeader, DramaRow, LockedSeries } from './WorldRows';
+import { defaultSeriesClient } from '../drama-source/hooks';
+import { AnimeRow, CrossHeader, DramaRow } from './WorldRows';
 import { WorldSearchForm } from './WorldSearchForm';
 import { worldSearchPath } from './world-search';
 
@@ -16,12 +17,14 @@ export function WorldSearchScreen({
   search,
   client,
   dramaClient,
+  seriesClient = defaultSeriesClient,
   fetchFn,
 }: {
   // Trimmed and not empty.
   search: string;
   client?: CatalogClient | undefined;
   dramaClient?: DramaClient | undefined;
+  seriesClient?: DramaClient | undefined;
   fetchFn?: typeof fetch | undefined;
 }) {
   const { t } = useTranslation();
@@ -52,7 +55,17 @@ export function WorldSearchScreen({
         }
         client={dramaClient}
       />
-      <LockedSeries />
+      <DramaRow
+        query={dramaQuery}
+        door={worldSearchPath('series', search)}
+        empty={
+          <>
+            <p>{t('series.noResultsFor', { search })}</p>
+            <p>{t('dramas.internationalTitles')}</p>
+          </>
+        }
+        client={seriesClient}
+      />
 
       <DataCredit />
       <TvmazeCredit />

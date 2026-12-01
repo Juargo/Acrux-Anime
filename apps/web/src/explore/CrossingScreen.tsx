@@ -6,22 +6,26 @@ import type { CatalogClient } from '../catalog-source/client';
 import { DataCredit } from '../components/DataCredit';
 import { TvmazeCredit } from '../components/TvmazeCredit';
 import type { DramaClient } from '../drama-source/client';
+import { defaultSeriesClient } from '../drama-source/hooks';
 import { CROSSINGS, type Crossing, crossingPath, worldGenrePath } from './crossings';
-import { AnimeRow, CrossHeader, DramaRow, LockedSeries } from './WorldRows';
+import { AnimeRow, CrossHeader, DramaRow } from './WorldRows';
 
 /**
  * Container: one genre in every world (board M4). It asks each catalog for its first page by
- * the name that catalog gives the genre, and shows a row of each.
+ * the name that catalog gives the genre, and shows a row of each. Dramas and series share the
+ * name: both are TVmaze's.
  */
 export function CrossingScreen({
   crossing,
   client,
   dramaClient,
+  seriesClient = defaultSeriesClient,
   fetchFn,
 }: {
   crossing: Crossing;
   client?: CatalogClient | undefined;
   dramaClient?: DramaClient | undefined;
+  seriesClient?: DramaClient | undefined;
   fetchFn?: typeof fetch | undefined;
 }) {
   const { t } = useTranslation();
@@ -68,7 +72,12 @@ export function CrossingScreen({
         empty={empty}
         client={dramaClient}
       />
-      <LockedSeries />
+      <DramaRow
+        query={dramaQuery}
+        door={worldGenrePath('series', crossing)}
+        empty={empty}
+        client={seriesClient}
+      />
 
       <DataCredit />
       <TvmazeCredit />

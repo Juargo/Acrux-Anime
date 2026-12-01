@@ -3193,6 +3193,11 @@ label.sheet__label {
   background: var(--color-accent-alt);
 }
 
+.world--series,
+.world-header--series {
+  background: var(--color-status-watching);
+}
+
 .world__top {
   display: flex;
   align-items: center;
@@ -3382,25 +3387,6 @@ fieldset.world__countries {
 .world__country-tag {
   font-size: 13px;
   line-height: 16px;
-  text-transform: uppercase;
-}
-
-/* Series has no catalog yet: announced, with no door and no weight. */
-.world--locked {
-  flex-direction: row;
-  align-items: center;
-  justify-content: space-between;
-  border-style: dashed;
-  background: var(--color-bg-surface);
-  box-shadow: none;
-  color: var(--color-text-secondary);
-}
-
-.world__lock {
-  margin: 0;
-  font-family: var(--font-hud);
-  font-size: 14px;
-  letter-spacing: 0.04em;
   text-transform: uppercase;
 }
 
@@ -3607,7 +3593,8 @@ a.chip--level {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .world--locked {
+  /* The third world takes the whole row, so the map never ends on half of one. */
+  .worlds__list > .world--series {
     grid-column: 1 / -1;
   }
 }

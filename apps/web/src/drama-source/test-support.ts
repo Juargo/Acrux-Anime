@@ -22,6 +22,7 @@ export function fakeDramaClient(methods: Partial<DramaClient> = {}) {
     throw new Error(`Unexpected drama call: ${name}`);
   };
   return {
+    world: methods.world ?? 'dramas',
     browse: vi.fn(methods.browse ?? unexpected('browse')),
     byIds: vi.fn(methods.byIds ?? unexpected('byIds')),
     genres: vi.fn(methods.genres ?? unexpected('genres')),
