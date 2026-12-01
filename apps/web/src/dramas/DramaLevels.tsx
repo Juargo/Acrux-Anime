@@ -1,20 +1,21 @@
 import { useTranslation } from 'react-i18next';
 import { genreLabel } from '../catalog-source/catalog';
-import type { Origin } from '../drama-source/client';
-import { COUNTRIES } from './countries';
+import type { Origin, ShowWorld } from '../drama-source/client';
+import { COUNTRIES, hasTag } from './countries';
 
 /**
- * Presentational: the countries as the levels of the Dramas world (board M3). One at most:
- * a tile takes its country, and the tile taken lets it go.
+ * Presentational: the countries as the levels of the Dramas and Series worlds (board M3). One
+ * at most: a tile takes its country, and the tile taken lets it go.
  */
 export function CountryTiles(props: {
+  world: ShowWorld;
   origin: Origin | undefined;
   onChange: (origin: Origin | undefined) => void;
 }) {
   const { t } = useTranslation();
   return (
     <fieldset className="world__countries" aria-label={t('dramas.origin')}>
-      {COUNTRIES.map((country) => (
+      {COUNTRIES[props.world].map((country) => (
         <button
           key={country}
           type="button"
@@ -24,7 +25,9 @@ export function CountryTiles(props: {
           onClick={() => props.onChange(props.origin === country ? undefined : country)}
         >
           <span className="world__country-name">{t(`dramas.origins.${country}`)}</span>
-          <span className="world__country-tag">{t(`worlds.dramas.tags.${country}`)}</span>
+          {hasTag(country) && (
+            <span className="world__country-tag">{t(`worlds.dramas.tags.${country}`)}</span>
+          )}
         </button>
       ))}
     </fieldset>

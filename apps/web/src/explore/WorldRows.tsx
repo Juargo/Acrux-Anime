@@ -38,17 +38,6 @@ export function CrossHeader({ title }: { title: string }) {
   );
 }
 
-/** Presentational: Series has no catalog yet, so it is announced with no row. */
-export function LockedSeries() {
-  const { t } = useTranslation();
-  return (
-    <section className="world world--locked">
-      <h2 className="world__name">{t('worlds.inWorld', { world: t('worlds.series.name') })}</h2>
-      <p className="world__lock">{t('worlds.series.locked')}</p>
-    </section>
-  );
-}
-
 /** Presentational: one world, with its row and the door to the world. */
 function WorldRow(props: {
   world: World;
@@ -157,8 +146,8 @@ export function AnimeRow({
 }
 
 /**
- * Container: the first page of the dramas for a query. The dramas have no detail screen, so a
- * card opens nothing.
+ * Container: the first page of the dramas for a query, or of the series when the client reads
+ * Series. Neither has a detail screen, so a card opens nothing.
  */
 export function DramaRow({
   query,
@@ -178,7 +167,7 @@ export function DramaRow({
 
   return (
     <WorldRow
-      world="dramas"
+      world={client.world}
       door={door}
       pending={dramas.isPending}
       error={dramas.isLoadingError ? dramas.error : null}

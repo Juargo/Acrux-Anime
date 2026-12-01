@@ -4,7 +4,8 @@ import { CardScreen } from '../card/CardScreen';
 import { CatalogScreen } from '../catalog/CatalogScreen';
 import { eraYears } from '../catalog/eras';
 import { CuratorScreen } from '../curator/CuratorScreen';
-import { ORIGINS } from '../drama-source/client';
+import { defaultSeriesClient } from '../drama-source/hooks';
+import { doorOrigin } from '../dramas/countries';
 import { DramasScreen } from '../dramas/DramasScreen';
 import { CrossingScreen } from '../explore/CrossingScreen';
 import { crossingOf, doorGenres } from '../explore/crossings';
@@ -46,14 +47,30 @@ function DramasPage() {
   const { getToken, fetchFn } = useSignedIn();
   // A door of the map opens the world on one country.
   const [params] = useSearchParams();
-  const initialOrigin = ORIGINS.find((origin) => origin === params.get('origin'));
   useRememberWorld('dramas');
   return (
     <DramasScreen
       getToken={getToken}
       fetchFn={fetchFn}
-      initialOrigin={initialOrigin}
+      initialOrigin={doorOrigin('dramas', params.get('origin'))}
       initialGenres={doorGenres('dramas', params.get('genre'))}
+      initialSearch={params.get('q')?.trim()}
+    />
+  );
+}
+
+// The Series world: the same screen on the series of TVmaze, marked with the drama marks.
+function SeriesPage() {
+  const { getToken, fetchFn } = useSignedIn();
+  const [params] = useSearchParams();
+  useRememberWorld('series');
+  return (
+    <DramasScreen
+      client={defaultSeriesClient}
+      getToken={getToken}
+      fetchFn={fetchFn}
+      initialOrigin={doorOrigin('series', params.get('origin'))}
+      initialGenres={doorGenres('series', params.get('genre'))}
       initialSearch={params.get('q')?.trim()}
     />
   );
@@ -186,6 +203,7 @@ export const signedInRoutes: RouteObject[] = [
   { path: 'mundos/genero/:genre', element: <CrossingPage /> },
   { path: 'anime', element: <CatalogPage /> },
   { path: 'dramas', element: <DramasPage /> },
+  { path: 'series', element: <SeriesPage /> },
   { path: 'franquicia/:animeId', element: <FranchisePage /> },
   { path: 'mi-lista', element: <MyListPage /> },
   { path: 'tarjeta', element: <CardPage /> },

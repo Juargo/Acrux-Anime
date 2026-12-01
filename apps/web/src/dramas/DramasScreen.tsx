@@ -17,10 +17,11 @@ const SEARCH_DEBOUNCE_MS = 300;
 const focusOnMount = (element: HTMLInputElement | null) => element?.focus();
 
 /**
- * Container: the Dramas world (board M3). Owns the search, the country and the genres taken,
- * and the drama queries (ADR-0046). Every pick applies at once. It is a sibling of the anime
- * catalog, not a mode of it: it never asks for anime. A card marks the whole show (#154), with
- * its own marks, apart from the anime ones.
+ * Container: the Dramas world (board M3), and the Series world when its client reads Series.
+ * Owns the search, the country and the genres taken, and the show queries (ADR-0046). Every
+ * pick applies at once. It is a sibling of the anime catalog, not a mode of it: it never asks
+ * for anime. A card marks the whole show (#154), with the drama marks in both worlds, apart
+ * from the anime ones.
  */
 export function DramasScreen({
   client = defaultDramaClient,
@@ -41,6 +42,7 @@ export function DramasScreen({
   initialSearch?: string | undefined;
 }) {
   const { t } = useTranslation();
+  const { world } = client;
   const [input, setInput] = useState(initialSearch);
   const search = useDebounced(input.trim(), SEARCH_DEBOUNCE_MS);
   const [origin, setOrigin] = useState(initialOrigin);
@@ -72,12 +74,12 @@ export function DramasScreen({
   const searching = search !== '';
 
   return (
-    <section className="catalog catalog--world" aria-label={t('dramas.label')}>
+    <section className="catalog catalog--world" aria-label={t(`${world}.label`)}>
       <WorldHeader
-        world="dramas"
+        world={world}
         action={
           <WorldSearchButton
-            label={t('dramas.openSearch')}
+            label={t(`${world}.openSearch`)}
             open={searchOpen}
             onToggle={() => {
               // A search out of view would filter in silence: closing it clears it.
@@ -92,19 +94,19 @@ export function DramasScreen({
             ref={focusOnMount}
             className="catalog__search"
             type="search"
-            aria-label={t('dramas.search')}
-            placeholder={t('dramas.search')}
+            aria-label={t(`${world}.search`)}
+            placeholder={t(`${world}.search`)}
             value={input}
             onChange={(event) => setInput(event.target.value)}
           />
         )}
-        <CountryTiles origin={origin} onChange={setOrigin} />
+        <CountryTiles world={world} origin={origin} onChange={setOrigin} />
       </WorldHeader>
 
       <h2 className="level-title">
         {origin
-          ? t('dramas.titleOf', { country: t(`dramas.origins.${origin}`) })
-          : t('dramas.titleAll')}
+          ? t(`${world}.titleOf`, { country: t(`dramas.origins.${origin}`) })
+          : t(`${world}.titleAll`)}
       </h2>
       <GenreRow genres={genreOptions.data} selected={genres} onChange={setGenres} />
 
@@ -129,7 +131,7 @@ export function DramasScreen({
         </div>
       ) : items.length === 0 ? (
         <div className="catalog__state">
-          <p>{searching ? t('dramas.noResultsFor', { search }) : t('dramas.noResults')}</p>
+          <p>{searching ? t(`${world}.noResultsFor`, { search }) : t(`${world}.noResults`)}</p>
           {/* S7: titles are TVmaze's international ones, so a local name may not match. */}
           {searching && <p>{t('dramas.internationalTitles')}</p>}
         </div>
@@ -140,7 +142,12 @@ export function DramasScreen({
               {t('marks.saveFailed')}
             </p>
           )}
-          <DramaGrid items={items} marks={marks} onChange={marking.change} />
+          <DramaGrid
+            label={t(`${world}.grid`)}
+            items={items}
+            marks={marks}
+            onChange={marking.change}
+          />
           {dramas.isFetchingNextPage && (
             <p className="catalog__state" role="status">
               {t('catalog.loadingMore')}

@@ -77,6 +77,12 @@ export const browseEs = {
       TH: 'Tailandia',
       TW: 'Taiwán',
       HK: 'Hong Kong',
+      US: 'Estados Unidos',
+      GB: 'Reino Unido',
+      ES: 'España',
+      MX: 'México',
+      TR: 'Turquía',
+      FR: 'Francia',
     },
     titleAll: 'Todos los dramas',
     titleOf: 'Dramas de {{country}}',
@@ -105,6 +111,17 @@ export const browseEs = {
       unit: 'vistos',
     },
   },
+  // The Series world: every other scripted show of TVmaze, with the copy the Dramas world has.
+  series: {
+    label: 'Series',
+    search: 'Buscar series',
+    openSearch: 'Buscar en Series',
+    titleAll: 'Todas las series',
+    titleOf: 'Series de {{country}}',
+    grid: 'Series',
+    noResults: 'No encontramos series con estos filtros.',
+    noResultsFor: 'No encontramos series para «{{search}}».',
+  },
   // Explorar as a map of worlds: each catalog is a world, entered from the map.
   worlds: {
     title: 'Elige un mundo',
@@ -124,7 +141,7 @@ export const browseEs = {
         HK: 'HK-drama',
       },
     },
-    series: { name: 'Series', locked: 'Mundo bloqueado' },
+    series: { name: 'Series' },
     // One genre read across the worlds (board M4).
     crossTitle: 'Cruza los mundos por género',
     crossGenres: 'Géneros',
@@ -371,6 +388,12 @@ export const browseEn = {
       TH: 'Thailand',
       TW: 'Taiwan',
       HK: 'Hong Kong',
+      US: 'United States',
+      GB: 'United Kingdom',
+      ES: 'Spain',
+      MX: 'Mexico',
+      TR: 'Turkey',
+      FR: 'France',
     },
     titleAll: 'All dramas',
     titleOf: 'Dramas from {{country}}',
@@ -399,6 +422,17 @@ export const browseEn = {
       unit: 'watched',
     },
   },
+  // The Series world: every other scripted show of TVmaze, with the copy the Dramas world has.
+  series: {
+    label: 'Series',
+    search: 'Search series',
+    openSearch: 'Search in Series',
+    titleAll: 'All series',
+    titleOf: 'Series from {{country}}',
+    grid: 'Series',
+    noResults: 'We found no series with these filters.',
+    noResultsFor: 'We found no series for "{{search}}".',
+  },
   // Explorar as a map of worlds: each catalog is a world, entered from the map.
   worlds: {
     title: 'Pick a world',
@@ -418,7 +452,7 @@ export const browseEn = {
         HK: 'HK-drama',
       },
     },
-    series: { name: 'Series', locked: 'Locked world' },
+    series: { name: 'Series' },
     // One genre read across the worlds (board M4).
     crossTitle: 'Cross the worlds by genre',
     crossGenres: 'Genres',

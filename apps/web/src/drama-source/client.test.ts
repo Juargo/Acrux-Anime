@@ -113,4 +113,54 @@ describe('createDramaClient', () => {
     expect(await client.byIds([])).toEqual([]);
     expect(fetchFn).not.toHaveBeenCalled();
   });
+
+  it('reads the Series world from its own routes, with the same query', async () => {
+    const { client, fetchFn } = clientFor(() => Response.json({ items: [], nextPage: null }));
+    const series = createDramaClient({
+      fetch: fetchFn as unknown as typeof fetch,
+      world: 'series',
+    });
+
+    await series.browse({ search: 'bad', origin: 'US', genres: ['Drama'] }, 3);
+    await series.genres();
+
+    const url = requested(fetchFn);
+    expect(url.pathname).toBe('/api/v1/series');
+    expect(url.searchParams.get('origin')).toBe('US');
+    expect(url.searchParams.get('genres')).toBe('Drama');
+    expect(url.searchParams.get('page')).toBe('3');
+    expect(requested(fetchFn, 1).pathname).toBe('/api/v1/series/genres');
+    // The default world is still Dramas.
+    await client.browse({ genres: [] }, 1);
+    expect(requested(fetchFn, 2).pathname).toBe('/api/v1/dramas');
+  });
+
+  it('asks the ids of any world from the drama route, even for the Series client', async () => {
+    const { fetchFn } = clientFor(() => Response.json({ items: [], missing: [] }));
+    const series = createDramaClient({
+      fetch: fetchFn as unknown as typeof fetch,
+      world: 'series',
+    });
+
+    await series.byIds([1]);
+
+    expect(requested(fetchFn).pathname).toBe('/api/v1/dramas/by-ids');
+  });
+
+  it('reads the country of a show of either world', async () => {
+    const { client } = clientFor(() =>
+      Response.json({
+        items: [
+          { ...drama, origin: 'US' },
+          { ...drama, id: 2, origin: 'TR' },
+          { ...drama, id: 3, origin: 'HK' },
+        ],
+        nextPage: null,
+      }),
+    );
+
+    const page = await client.browse({ genres: [] }, 1);
+
+    expect(page.items.map((item) => item.origin)).toEqual(['US', 'TR', 'HK']);
+  });
 });
