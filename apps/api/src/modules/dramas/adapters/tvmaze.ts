@@ -12,9 +12,10 @@ const TIMEOUT_MS = 20_000;
 
 // TVmaze cannot filter by country or language, so the whole index is read and filtered here.
 const TYPE = 'Scripted';
-const COUNTRIES = new Set(['KR', 'JP', 'CN']);
-// What tells the origin of a show on a global platform, which has no country.
-const LANGUAGES = new Set(['Korean', 'Japanese', 'Chinese']);
+const COUNTRIES = new Set(['KR', 'JP', 'CN', 'TH', 'TW', 'HK']);
+// What tells the origin of a show on a global platform, which has no country. Taiwan and
+// Hong Kong have no language of their own here: Chinese without a country counts as China.
+const LANGUAGES = new Set(['Korean', 'Japanese', 'Chinese', 'Thai']);
 
 const channelSchema = z.object({ country: z.object({ code: z.string() }).nullish() }).nullish();
 
@@ -61,8 +62,8 @@ type SourceDetail = z.input<typeof detailSchema>;
 const countryOf = (show: SourceShow) =>
   show.network?.country?.code ?? show.webChannel?.country?.code ?? null;
 
-// The scope of ADR-0046: scripted shows of Korea, Japan and China, plus the ones without
-// country in their languages. A show of another country stays out, whatever its language.
+// The scope of ADR-0046: scripted shows of Korea, Japan, China, Thailand, Taiwan and Hong
+// Kong, plus the ones without country in their languages. A show of another country stays out, whatever its language.
 export function isWanted(show: SourceShow): boolean {
   if (show.type !== TYPE) return false;
   const country = countryOf(show);

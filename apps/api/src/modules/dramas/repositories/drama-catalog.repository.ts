@@ -2,13 +2,19 @@ import type { Prisma, PrismaClient } from '../../../generated/prisma/client.js';
 import { searchKey } from '../search-key.js';
 
 // The read side of the drama table (ADR-0046). The API role can only SELECT from it.
-export const ORIGINS = ['KR', 'JP', 'CN'] as const;
+export const ORIGINS = ['KR', 'JP', 'CN', 'TH', 'TW', 'HK'] as const;
 export type Origin = (typeof ORIGINS)[number];
 
 // TVmaze has no adult flag, only this genre. RF-11: adult content is never served.
 const ADULT_GENRE = 'Adult';
-// The language tells the origin of a drama whose network has no country.
-const ORIGIN_LANGUAGE: Record<Origin, string> = { KR: 'Korean', JP: 'Japanese', CN: 'Chinese' };
+// The language tells the origin of a drama whose network has no country. Taiwan and Hong
+// Kong have none of their own: Chinese without a country counts as China.
+const ORIGIN_LANGUAGE: Partial<Record<Origin, string>> = {
+  KR: 'Korean',
+  JP: 'Japanese',
+  CN: 'Chinese',
+  TH: 'Thai',
+};
 
 export interface DramaRow {
   id: number;
@@ -19,7 +25,7 @@ export interface DramaRow {
   tvmazeUrl: string;
   country: string | null;
   language: string | null;
-  // Derived: the country when it is one of the three, else the language when there is no country.
+  // Derived: the country when it is one of ORIGINS, else the language when there is no country.
   origin: Origin | null;
   year: number | null;
   seasons: number | null;
@@ -65,14 +71,16 @@ const isOrigin = (value: string | null): value is Origin =>
 
 function originOf(country: string | null, language: string | null): Origin | null {
   if (isOrigin(country)) return country;
-  if (country !== null) return null;
+  if (country !== null || language === null) return null;
   return ORIGINS.find((origin) => ORIGIN_LANGUAGE[origin] === language) ?? null;
 }
 
 const notAdult: Prisma.DramaWhereInput = { NOT: { genres: { has: ADULT_GENRE } } };
 
 function inOrigin(origin: Origin): Prisma.DramaWhereInput {
-  return { OR: [{ country: origin }, { country: null, language: ORIGIN_LANGUAGE[origin] }] };
+  const language = ORIGIN_LANGUAGE[origin];
+  if (language === undefined) return { country: origin };
+  return { OR: [{ country: origin }, { country: null, language }] };
 }
 
 // search_text holds search keys; LIKE wildcards in the name are plain characters.

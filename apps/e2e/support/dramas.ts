@@ -8,7 +8,7 @@ import type { BrowserContext, Route } from '@playwright/test';
 interface Drama {
   id: number;
   title: string;
-  origin: 'KR' | 'JP' | 'CN' | null;
+  origin: 'KR' | 'JP' | 'CN' | 'TH' | 'TW' | 'HK' | null;
   year: number | null;
   // Null until the loader reads the detail of the show.
   seasons: number | null;

@@ -100,15 +100,18 @@ describe('toDrama', () => {
 });
 
 describe('isWanted', () => {
-  it.each(['KR', 'JP', 'CN'])('takes a scripted show of %s by its network', (code) => {
-    expect(isWanted(show({ network: country(code) }))).toBe(true);
-  });
+  it.each(['KR', 'JP', 'CN', 'TH', 'TW', 'HK'])(
+    'takes a scripted show of %s by its network',
+    (code) => {
+      expect(isWanted(show({ network: country(code) }))).toBe(true);
+    },
+  );
 
   it('takes a scripted show by the country of its platform', () => {
     expect(isWanted(UNTAMED)).toBe(true);
   });
 
-  it.each(['Korean', 'Japanese', 'Chinese'])(
+  it.each(['Korean', 'Japanese', 'Chinese', 'Thai'])(
     'takes a scripted show without country when it is in %s',
     (language) => {
       expect(isWanted(show({ language }))).toBe(true);
@@ -120,8 +123,8 @@ describe('isWanted', () => {
   });
 
   it('leaves out other countries, whatever the language', () => {
-    expect(isWanted(show({ network: country('TH'), language: 'Thai' }))).toBe(false);
-    expect(isWanted(show({ network: country('TW'), language: 'Chinese' }))).toBe(false);
+    expect(isWanted(show({ network: country('SG'), language: 'Chinese' }))).toBe(false);
+    expect(isWanted(show({ network: country('US'), language: 'Thai' }))).toBe(false);
     expect(isWanted(show({ network: country('US'), language: 'Korean' }))).toBe(false);
   });
 
