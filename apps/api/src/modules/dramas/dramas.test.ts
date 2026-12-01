@@ -180,12 +180,20 @@ describe('GET /api/v1/dramas', () => {
       row(7, { country: 'US', language: 'Korean', weight: 95 }),
       row(8, { country: null, language: 'English', weight: 30 }),
       row(9, { country: 'KR', language: 'English', weight: 20 }),
+      row(10, { country: 'TH', language: 'Thai', weight: 15 }),
+      row(11, { country: null, language: 'Thai', weight: 14 }),
+      row(12, { country: 'TW', language: 'Chinese', weight: 13 }),
+      row(13, { country: 'HK', language: 'Chinese', weight: 12 }),
     ];
 
     it.each([
       ['KR', [1, 4, 9]],
       ['JP', [2, 5]],
+      // Chinese without a country cannot tell Taiwan or Hong Kong apart: it stays with China.
       ['CN', [3, 6]],
+      ['TH', [10, 11]],
+      ['TW', [12]],
+      ['HK', [13]],
     ])(
       'keeps the %s dramas: by country, or by language when there is no country',
       async (origin, expected) => {
@@ -199,7 +207,7 @@ describe('GET /api/v1/dramas', () => {
 
     it('never gives a drama of another country to an origin, whatever its language', async () => {
       await seed(rows());
-      for (const origin of ['KR', 'JP', 'CN']) {
+      for (const origin of ['KR', 'JP', 'CN', 'TH', 'TW', 'HK']) {
         const response = await request(app).get(`/api/v1/dramas?origin=${origin}`);
         expect(ids(response.body)).not.toContain(7);
         expect(ids(response.body)).not.toContain(8);
@@ -377,7 +385,7 @@ describe('GET /api/v1/dramas', () => {
   });
 
   it.each([
-    ['an origin outside KR, JP and CN', 'origin=US'],
+    ['an origin outside the countries of the dramas', 'origin=US'],
     ['an origin in lower case', 'origin=kr'],
     ['an empty origin', 'origin='],
     ['an origin given twice', 'origin=KR&origin=JP'],

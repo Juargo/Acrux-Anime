@@ -156,6 +156,9 @@ describe('DramasScreen', () => {
       'CoreaK-drama',
       'ChinaC-drama',
       'JapónJ-drama',
+      'TailandiaLakorn',
+      'TaiwánTW-drama',
+      'Hong KongHK-drama',
     ]);
     expect(countries.queryAllByRole('button', { pressed: true })).toHaveLength(0);
 

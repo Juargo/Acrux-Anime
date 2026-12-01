@@ -106,6 +106,7 @@ El límite de 2010 de la prueba 2 es por año de estreno, no por la época en qu
 4. **Crédito.** Las pantallas que muestran datos de dramas dicen «Datos de TVmaze» con un enlace, junto al crédito de MyAnimeList.
 5. **Títulos.** Los dramas se muestran y se buscan por su título internacional, el que trae TVmaze. No se cargan títulos en español (decisión del stakeholder, 2026-11-20: «Los titulos serán internacionales»). Los alias de TVmaze se guardan para que la búsqueda encuentre también el título original.
 6. **Pedidos en paralelo.** Se pide autorización comercial a TMDB y acceso a la API de MyDramaList, para cubrir los dramas chinos más adelante. No bloquean esta decisión.
+7. **Ampliación del alcance (2026-12-01).** Entran Tailandia, Taiwán y Hong Kong (decisión del stakeholder: «sumémoslos al mundo Dramas»). Un recorrido del índice del 2026-12-01 confirmó las cifras de la prueba 2: 1.249, 221 y 164 series guionadas. Una serie sin país entra a Tailandia si su idioma es tailandés. Taiwán y Hong Kong no tienen un idioma propio en TVmaze: una serie en chino sin país sigue contando como China.
 
 ## Consecuencias
 
@@ -124,5 +125,4 @@ El límite de 2010 de la prueba 2 es por año de estreno, no por la época en qu
 
 - Si los dramas comparten la tabla de catálogo con el anime o van en una tabla aparte.
 - Cómo se agrupan las temporadas: TVmaze modela una serie con temporadas, no franquicias con relaciones como MyAnimeList.
-- Si Tailandia, Taiwán y Hong Kong entran al alcance.
 - Cómo se presentan los dramas en la app, que hoy se llama y se muestra como un producto de anime.

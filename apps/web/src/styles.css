@@ -3327,7 +3327,8 @@ label.sheet__label {
 }
 
 .world__countries {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  /* Three per row at most, fewer where a third is too narrow for "Tailandia". */
+  grid-template-columns: repeat(auto-fit, minmax(max(120px, (100% - 16px) / 3), 1fr));
   gap: 8px;
 }
 
@@ -3374,7 +3375,6 @@ fieldset.world__countries {
 
 .world__country-name {
   font-family: var(--font-display);
-  /* "Japón" has to fit a third of a 320 px phone. */
   font-size: clamp(14px, 4.4vw, 18px);
   line-height: 24px;
 }

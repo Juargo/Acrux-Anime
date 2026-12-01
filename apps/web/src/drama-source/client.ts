@@ -5,7 +5,7 @@ import { coverUrl, getJson } from '../catalog-source/client';
 // is stored: TanStack Query keeps the answers in memory only.
 const DRAMAS_PATH = '/api/v1/dramas';
 
-export const ORIGINS = ['KR', 'JP', 'CN'] as const;
+export const ORIGINS = ['KR', 'JP', 'CN', 'TH', 'TW', 'HK'] as const;
 export type Origin = (typeof ORIGINS)[number];
 
 export const dramaSchema = z.object({

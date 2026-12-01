@@ -295,6 +295,9 @@ describe('the doors by level', () => {
       ['CoreaK-drama', '/dramas?origin=KR'],
       ['ChinaC-drama', '/dramas?origin=CN'],
       ['JapónJ-drama', '/dramas?origin=JP'],
+      ['TailandiaLakorn', '/dramas?origin=TH'],
+      ['TaiwánTW-drama', '/dramas?origin=TW'],
+      ['Hong KongHK-drama', '/dramas?origin=HK'],
     ]);
   });
 

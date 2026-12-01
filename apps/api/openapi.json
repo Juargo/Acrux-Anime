@@ -1959,10 +1959,10 @@
             "in": "query",
             "name": "origin",
             "schema": {
-              "description": "Any of KR, JP, CN; by country, or by language without one",
+              "description": "Any of KR, JP, CN, TH, TW, HK; by country, or by language without one",
               "type": "string"
             },
-            "description": "Any of KR, JP, CN; by country, or by language without one"
+            "description": "Any of KR, JP, CN, TH, TW, HK; by country, or by language without one"
           },
           {
             "in": "query",
@@ -3053,7 +3053,10 @@
                 "enum": [
                   "KR",
                   "JP",
-                  "CN"
+                  "CN",
+                  "TH",
+                  "TW",
+                  "HK"
                 ]
               },
               {
