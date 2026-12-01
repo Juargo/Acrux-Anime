@@ -2,6 +2,7 @@ import type {
   DramaCatalogRepository,
   DramaRow,
   Origin,
+  World,
 } from '../repositories/drama-catalog.repository.js';
 
 export const DRAMA_PAGE_SIZE = 50;
@@ -23,17 +24,20 @@ export interface DramaLookup {
   missing: number[];
 }
 
+// One service for the two worlds of the table: Dramas and Series.
 export interface DramaService {
-  browse(filters: DramaFilters, page: number): Promise<DramaPage>;
+  browse(world: World, filters: DramaFilters, page: number): Promise<DramaPage>;
+  // Of any world: a mark points at a show, whatever its world.
   byIds(ids: readonly number[]): Promise<DramaLookup>;
-  genres(): Promise<string[]>;
+  genres(world: World): Promise<string[]>;
 }
 
 export function createDramaService(repository: DramaCatalogRepository): DramaService {
   return {
-    browse: async (filters, page) => {
+    browse: async (world, filters, page) => {
       // One row more than the page tells whether another page follows.
       const rows = await repository.browse({
+        world,
         ...filters,
         offset: (page - 1) * DRAMA_PAGE_SIZE,
         limit: DRAMA_PAGE_SIZE + 1,
@@ -50,6 +54,6 @@ export function createDramaService(repository: DramaCatalogRepository): DramaSer
       return { items, missing: ids.filter((id) => !found.has(id)) };
     },
 
-    genres: () => repository.genres(),
+    genres: (world) => repository.genres(world),
   };
 }

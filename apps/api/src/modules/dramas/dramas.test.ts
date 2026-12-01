@@ -214,9 +214,13 @@ describe('GET /api/v1/dramas', () => {
       }
       const all = await request(app).get('/api/v1/dramas');
       const byId = Object.fromEntries(all.body.items.map((i: { id: number }) => [i.id, i]));
-      expect(byId[7].origin).toBeNull();
-      expect(byId[8].origin).toBeNull();
       expect(byId[4].origin).toBe('KR');
+    });
+
+    it('serves the Dramas world only: a show of another country, or of none, is a series', async () => {
+      await seed(rows());
+      const all = await request(app).get('/api/v1/dramas');
+      expect(ids(all.body)).toEqual([1, 2, 3, 4, 5, 6, 9, 10, 11, 12, 13]);
     });
   });
 
@@ -401,6 +405,134 @@ describe('GET /api/v1/dramas', () => {
     const response = await request(app).get(`/api/v1/dramas?${query}`);
     expect(response.status).toBe(400);
     expect(response.body).toMatchObject({ code: 'dramas.invalid_query' });
+  });
+});
+
+describe('GET /api/v1/series', () => {
+  const rows = () => [
+    row(1, { country: 'US', language: 'English', genres: ['Drama', 'Crime'], weight: 100 }),
+    row(2, { country: 'GB', language: 'English', genres: ['Comedy'], weight: 95 }),
+    row(3, { country: 'ES', language: 'Spanish', genres: ['Drama'], weight: 90 }),
+    row(4, { country: 'MX', language: 'Spanish', weight: 85 }),
+    row(5, { country: 'TR', language: 'Turkish', weight: 80 }),
+    row(6, { country: 'FR', language: 'French', weight: 75 }),
+    // Another country: in the world, with no origin.
+    row(7, { country: 'DE', language: 'German', weight: 70 }),
+    // A global platform: no country, so no origin, whatever the language.
+    row(8, { country: null, language: 'English', weight: 65 }),
+    row(9, { country: null, language: null, weight: 60 }),
+    // Of the United States in Korean: the country decides.
+    row(10, { country: 'US', language: 'Korean', weight: 55 }),
+    // The Dramas world.
+    row(11, { country: 'KR', language: 'Korean', genres: ['Romance'], weight: 99 }),
+    row(12, { country: null, language: 'Thai', weight: 98 }),
+    row(13, { country: 'HK', language: 'Chinese', weight: 97 }),
+    row(14, { country: 'US', language: 'English', genres: ['Adult'], weight: 96 }),
+  ];
+
+  it('lists the series by weight, with the shape of a drama, and lets the CDN keep the page', async () => {
+    await seed(rows());
+    const response = await request(app).get('/api/v1/series');
+    expect(response.status).toBe(200);
+    expect(response.headers['cache-control']).toBe(CACHE);
+    expect(ids(response.body)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
+    expect(response.body.nextPage).toBeNull();
+    expect(response.body.items[0]).toEqual({
+      id: 1,
+      title: 'Drama 1',
+      aliases: [],
+      summary: null,
+      coverUrl: null,
+      tvmazeUrl: 'https://www.tvmaze.com/shows/1/drama-1',
+      country: 'US',
+      language: 'English',
+      origin: 'US',
+      year: null,
+      seasons: null,
+      episodes: null,
+      genres: ['Drama', 'Crime'],
+    });
+  });
+
+  it.each([
+    ['US', [1, 10]],
+    ['GB', [2]],
+    ['ES', [3]],
+    ['MX', [4]],
+    ['TR', [5]],
+    ['FR', [6]],
+  ])('keeps the series of %s, by country only', async (origin, expected) => {
+    await seed(rows());
+    const response = await request(app).get(`/api/v1/series?origin=${origin}`);
+    expect(response.status).toBe(200);
+    expect(ids(response.body)).toEqual(expected);
+    for (const item of response.body.items) expect(item.origin).toBe(origin);
+  });
+
+  it('gives no origin to a series of another country or of none', async () => {
+    await seed(rows());
+    const { body } = await request(app).get('/api/v1/series');
+    const byId = Object.fromEntries(body.items.map((i: { id: number }) => [i.id, i]));
+    expect(byId[7].origin).toBeNull();
+    expect(byId[8].origin).toBeNull();
+    expect(byId[9].origin).toBeNull();
+  });
+
+  it('combines origin, genre and search, and never serves an adult series', async () => {
+    await seed(rows());
+    expect(ids((await request(app).get('/api/v1/series?origin=US&genres=Crime')).body)).toEqual([
+      1,
+    ]);
+    expect(ids((await request(app).get('/api/v1/series?search=drama%201')).body)).toEqual([1, 10]);
+    expect(ids((await request(app).get('/api/v1/series?search=drama%2014')).body)).toEqual([]);
+  });
+
+  it.each([
+    ['a country of the Dramas world', 'origin=KR'],
+    ['a country without a door', 'origin=DE'],
+    ['an origin in lower case', 'origin=us'],
+    ['an origin given twice', 'origin=US&origin=GB'],
+    ['page zero', 'page=0'],
+  ])('rejects %s', async (_name, query) => {
+    const response = await request(app).get(`/api/v1/series?${query}`);
+    expect(response.status).toBe(400);
+    expect(response.body.code).toBe('series.invalid_query');
+  });
+
+  it('rejects a country of the Series world in the Dramas world', async () => {
+    const response = await request(app).get('/api/v1/dramas?origin=US');
+    expect(response.status).toBe(400);
+    expect(response.body.code).toBe('dramas.invalid_query');
+  });
+});
+
+describe('GET /api/v1/series/genres', () => {
+  it('lists the genres of the series only, and each world keeps its own', async () => {
+    await seed([
+      row(1, { country: 'US', language: 'English', genres: ['Western', 'Drama'] }),
+      row(2, { country: null, language: null, genres: ['Legal'] }),
+      row(3, { country: 'US', language: 'English', genres: ['Adult', 'Espionage'] }),
+      row(4, { country: 'KR', language: 'Korean', genres: ['Romance'] }),
+      row(5, { country: null, language: 'Japanese', genres: ['Medical'] }),
+    ]);
+    const series = await request(app).get('/api/v1/series/genres');
+    expect(series.status).toBe(200);
+    expect(series.headers['cache-control']).toBe(CACHE);
+    expect(series.body).toEqual({ items: ['Drama', 'Legal', 'Western'] });
+    const dramas = await request(app).get('/api/v1/dramas/genres');
+    expect(dramas.body).toEqual({ items: ['Medical', 'Romance'] });
+  });
+});
+
+describe('a show of the Series world by its id', () => {
+  it('comes out of by-ids with its origin, because marks point at any show', async () => {
+    await seed([row(1, { country: 'US', language: 'English' }), row(2)]);
+    const response = await request(app).get('/api/v1/dramas/by-ids?ids=1,2');
+    expect(response.status).toBe(200);
+    const origins = Object.fromEntries(
+      response.body.items.map((i: { id: number; origin: string }) => [i.id, i.origin]),
+    );
+    expect(origins).toEqual({ 1: 'US', 2: 'KR' });
   });
 });
 

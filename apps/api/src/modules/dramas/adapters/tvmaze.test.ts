@@ -122,15 +122,12 @@ describe('isWanted', () => {
     expect(isWanted(show({ type: 'Reality', network: country('KR') }))).toBe(false);
   });
 
-  it('leaves out other countries, whatever the language', () => {
-    expect(isWanted(show({ network: country('SG'), language: 'Chinese' }))).toBe(false);
-    expect(isWanted(show({ network: country('US'), language: 'Thai' }))).toBe(false);
-    expect(isWanted(show({ network: country('US'), language: 'Korean' }))).toBe(false);
-  });
-
-  it('leaves out a show without country in another language', () => {
-    expect(isWanted(show({ language: 'English' }))).toBe(false);
-    expect(isWanted(show({ language: null }))).toBe(false);
+  // Series world (ADR-0046, point 8): every scripted show is loaded; a world is told on read.
+  it('takes a scripted show of any other country, and one without country', () => {
+    expect(isWanted(show({ network: country('US'), language: 'English' }))).toBe(true);
+    expect(isWanted(show({ network: country('SG'), language: 'Chinese' }))).toBe(true);
+    expect(isWanted(show({ language: 'English' }))).toBe(true);
+    expect(isWanted(show({ language: null }))).toBe(true);
   });
 });
 
@@ -140,7 +137,7 @@ describe('createTvmazeSource', () => {
       respond([
         UNTAMED,
         show({ id: 2, type: 'Reality', network: country('KR') }),
-        show({ id: 3, network: country('US'), language: 'English' }),
+        show({ id: 3, type: 'Animation', network: country('US'), language: 'English' }),
         { broken: true },
       ]),
     );
