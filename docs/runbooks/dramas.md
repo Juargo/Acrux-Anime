@@ -7,14 +7,14 @@ Los datos de TVmaze son CC BY-SA 4.0. Por eso están en una tabla aparte del cat
 ## Qué hay en el código
 
 - **Cliente y conversor:** `apps/api/src/modules/dramas/adapters/tvmaze.ts`. No usa API key. Lee una página del índice o el detalle de una serie.
-- **Qué series entran** (función `isWanted`):
-  - las de tipo `Scripted` cuya cadena o plataforma es de Corea, Japón o China;
-  - las de tipo `Scripted` sin país, que salen por plataformas globales, si su idioma es coreano, japonés o chino.
-
-  Una serie de otro país queda fuera aunque esté en uno de esos idiomas.
+- **Qué series entran** (función `isWanted`): todas las de tipo `Scripted`, de cualquier país y también las que no tienen país.
+- **Mundos:** la tabla es una sola y nada guardado dice a qué mundo pertenece una fila. Se decide al leer, en `repositories/drama-catalog.repository.ts`:
+  - **Dramas:** la cadena o plataforma es de Corea, Japón, China, Tailandia, Taiwán o Hong Kong; o la serie no tiene país y su idioma es coreano, japonés, chino o tailandés. El chino sin país cuenta como China.
+  - **Series:** todas las demás. Tienen puerta Estados Unidos, Reino Unido, España, México, Turquía y Francia, solo por país. Una serie de otro país o sin país no tiene origen y aparece solo cuando no hay país elegido.
+- **Rutas:** `/api/v1/dramas` y `/api/v1/dramas/genres` leen el mundo Dramas; `/api/v1/series` y `/api/v1/series/genres`, el mundo Series, con las mismas formas. `/api/v1/dramas/by-ids` devuelve una serie de cualquier mundo, porque las marcas apuntan a cualquier fila.
 - **Qué se guarda:** una fila por serie, con el ID de TVmaze como clave. Las temporadas y los episodios son cantidades, no filas. La columna `tvmaze_url` guarda la página de la serie en TVmaze, que es de donde sale el dato y adonde debe apuntar el crédito.
 - **Trabajo de carga:** `apps/api/scripts/load-dramas.ts`, con la lógica en `services/drama-loader.ts`. El workflow `.github/workflows/dramas.yml` lo corre los jueves a las 07:00 UTC. La carga de MyAnimeList corre los martes y escribe otra tabla.
-  1. Recorre el índice completo de TVmaze, de a 250 IDs por página, porque TVmaze no filtra por país ni por idioma. Guarda título, sinopsis, portada, país, idioma, fecha, géneros, estado, popularidad e IDs de IMDb y TheTVDB.
+  1. Recorre el índice completo de TVmaze, de a 250 IDs por página, porque TVmaze no filtra por tipo. Guarda título, sinopsis, portada, país, idioma, fecha, géneros, estado, popularidad e IDs de IMDb y TheTVDB.
   2. Lee el detalle de las series que nunca leyó, de la más popular a la menos popular, y después el de las que TVmaze cambió desde la última lectura. Es un pedido por serie. De ahí salen los alias, las temporadas y los episodios.
   3. Si TVmaze responde 403 o 429, se detiene y el workflow falla. Otro error se reintenta hasta tres veces seguidas.
 - **Lo que la carga no hace:** no borra series. Una serie que TVmaze quita o cambia de tipo queda en la tabla.
